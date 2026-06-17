@@ -1,0 +1,293 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-2: #22263a;
+  --accent: #4f8ef7;
+  --accent-soft: #1e3a6e;
+  --text: #e8eaf0;
+  --text-muted: #7a7f99;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+
+header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+/* DROP ZONE */
+#drop-zone {
+  border: 2px dashed var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 3rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+#drop-zone:hover,
+#drop-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+#drop-zone p {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+#drop-zone span {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+#drop-zone label {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  font-size: 0.95rem;
+}
+
+#drop-zone input[type="file"] {
+  display: none;
+}
+
+/* SUMMARY CARDS */
+#summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.summary-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.summary-card .label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.summary-card .value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.summary-card .sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* SHIPS LIST */
+#ships-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ship-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.ship-order {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent-soft);
+  line-height: 1;
+  min-width: 2.5rem;
+  text-align: center;
+  padding-top: 0.2rem;
+}
+
+.ship-info h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.ship-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.ship-meta span strong {
+  color: var(--text);
+}
+
+.ship-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 200px;
+}
+
+.date-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.82rem;
+}
+
+.date-row .dt-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  min-width: 35px;
+}
+
+.date-row .dt-value {
+  color: var(--text);
+}
+
+.interval-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 99px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.interval-badge.ok      { background: #064e3b; color: var(--success); }
+.interval-badge.warn    { background: #451a03; color: var(--warning); }
+.interval-badge.unknown { background: var(--surface-2); color: var(--text-muted); }
+
+/* STATUS BADGE */
+.status-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 99px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-left: 0.5rem;
+}
+
+.status-badge.atracado  { background: #064e3b; color: var(--success); }
+.status-badge.previsto  { background: #1e3a6e; color: var(--accent); }
+.status-badge.sem-prev  { background: var(--surface-2); color: var(--text-muted); }
+
+/* CARGOS */
+.ship-cargos {
+  grid-column: 1 / -1;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cargo-tag {
+  font-size: 0.78rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--text-muted);
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cargo-tag strong {
+  color: var(--text);
+}
+
+/* REPORT HEADER */
+#report-meta {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  body { padding: 1rem; }
+
+  .ship-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .ship-dates {
+    grid-column: 1 / -1;
+    min-width: unset;
+  }
+}
+
+.has-alerta {
+  border: 1px solid var(--warning);
+}
+
+.ship-alertas {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.alerta {
+  font-size: 0.8rem;
+  color: var(--warning);
+  background: #451a03;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+}

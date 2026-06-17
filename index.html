@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Ships LineUp intel</title>
+</head>
+
+<body>
+    <header>
+        <h1>Ships Line Up</h1>
+    </header>
+
+    <main>
+        <div id="drop-zone">
+            <p>Arraste o relatório HTML aqui</p>
+            <span>ou</span>
+            <label for="file-input">selecione o arquivo</label>
+            <input type="file" name="file-input" id=".html">
+        </div>
+
+        <section id="report" hidden>
+            <div id="summary"></div>
+            <div id="ships-list"></div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+
+</html>
