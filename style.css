@@ -125,90 +125,99 @@ header p {
   color: var(--text-muted);
 }
 
-/* SHIPS LIST */
+/* SHIPS LIST: duas colunas, ETA x ETB */
 #ships-list {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
-.ship-card {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 1.5rem;
+.lineup-columns {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 1rem 1.5rem;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
 }
 
-.ship-order {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--accent-soft);
-  line-height: 1;
-  min-width: 2.5rem;
-  text-align: center;
-  padding-top: 0.2rem;
-}
-
-.ship-info h2 {
-  font-size: 1.05rem;
+.lineup-col h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.85rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.lineup-col h3 .col-sub {
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.lineup-empty {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.lineup-row {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.7rem;
   margin-bottom: 0.4rem;
 }
 
-.ship-meta {
+.row-pos {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--accent-soft);
+  min-width: 1.4rem;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
   display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.4rem 1.2rem;
-  font-size: 0.82rem;
-  color: var(--text-muted);
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
-.ship-meta span strong {
-  color: var(--text);
-}
-
-.ship-dates {
+.row-meta {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 200px;
-}
-
-.date-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   gap: 1rem;
-  font-size: 0.82rem;
-}
-
-.date-row .dt-label {
+  font-size: 0.74rem;
   color: var(--text-muted);
-  font-weight: 600;
-  text-transform: uppercase;
+  margin-top: 0.1rem;
+}
+
+.row-alertas {
+  margin-top: 0.3rem;
   font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  min-width: 35px;
+  color: var(--warning);
+  line-height: 1.4;
 }
 
-.date-row .dt-value {
-  color: var(--text);
+.lineup-row.has-alerta {
+  border: 1px solid var(--warning);
 }
 
-.interval-badge {
-  font-size: 0.75rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 99px;
-  font-weight: 600;
-  white-space: nowrap;
+@media (max-width: 800px) {
+  .lineup-columns {
+    grid-template-columns: 1fr;
+  }
 }
-
-.interval-badge.ok      { background: #064e3b; color: var(--success); }
-.interval-badge.warn    { background: #451a03; color: var(--warning); }
-.interval-badge.unknown { background: var(--surface-2); color: var(--text-muted); }
 
 /* STATUS BADGE */
 .status-badge {
@@ -226,31 +235,6 @@ header p {
 .status-badge.previsto  { background: #1e3a6e; color: var(--accent); }
 .status-badge.sem-prev  { background: var(--surface-2); color: var(--text-muted); }
 
-/* CARGOS */
-.ship-cargos {
-  grid-column: 1 / -1;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
-  padding: 0.8rem 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.cargo-tag {
-  font-size: 0.78rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: 99px;
-  background: var(--bg);
-  color: var(--text-muted);
-  display: flex;
-  gap: 0.5rem;
-}
-
-.cargo-tag strong {
-  color: var(--text);
-}
-
 /* REPORT HEADER */
 #report-meta {
   text-align: right;
@@ -262,32 +246,4 @@ header p {
 /* RESPONSIVE */
 @media (max-width: 600px) {
   body { padding: 1rem; }
-
-  .ship-card {
-    grid-template-columns: auto 1fr;
-  }
-
-  .ship-dates {
-    grid-column: 1 / -1;
-    min-width: unset;
-  }
-}
-
-.has-alerta {
-  border: 1px solid var(--warning);
-}
-
-.ship-alertas {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.alerta {
-  font-size: 0.8rem;
-  color: var(--warning);
-  background: #451a03;
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius-sm);
 }

@@ -27,18 +27,52 @@ fileInput.addEventListener('change', (e) => {
 })
 
 function readFile(file) {
-    if (!file || !file.name.endsWith('.html')) {
-        alert('Envie um arquivo HTML.')
+    const nome = file?.name.toLowerCase() || ''
+    const isHtml = nome.endsWith('.html')
+    const isXlsx = nome.endsWith('.xlsx')
+
+    if (!isHtml && !isXlsx) {
+        alert('Envie um arquivo HTML ou XLSX.')
         return
     }
 
     const reader = new FileReader()
-    reader.readAsText(file, "UTF-8")
-    reader.onload = (e) => {
-        const ships = parseLineUp(e.target.result)
-        const validated = validarCronologia(ships)
-        renderReport(validated)
+
+    if (isHtml) {
+        reader.readAsText(file, "UTF-8")
+        reader.onload = (e) => {
+            const ships = filtrarEncerrados(parseLineUp(e.target.result))
+            const validated = validarCronologia(ships)
+            renderReport(validated)
+        }
+    } else {
+        reader.readAsArrayBuffer(file)
+        reader.onload = (e) => {
+            const ships = filtrarEncerrados(parseLineUpXlsx(e.target.result))
+            const validated = validarCronologia(ships)
+            renderReport(validated)
+        }
     }
+}
+
+// Navio com ETS no passado já zarpou: não entra na análise de lineup
+function filtrarEncerrados(ships) {
+    const hoje = new Date()
+    return ships.filter(ship => {
+        const data = parseDataLineUp(ship.ets)
+        return !data || data >= hoje
+    })
+}
+
+function parseDataLineUp(str) {
+    if (!str) return null
+    const lower = str.toLowerCase()
+    if (lower.includes('atracado') || lower.includes('sem')) return null
+    const [data, hora] = str.split(' ')
+    if (!data) return null
+    const [d, m, a] = data.split('/')
+    const date = new Date(`${a}-${m}-${d}T${hora || '00:00'}:00`)
+    return isNaN(date.getTime()) ? null : date
 }
 
 
@@ -104,6 +138,77 @@ function calcIntervalo(eta, etb) {
     const diff = parseData(etb) - parseData(eta)
     const horas = Math.round(diff / 1000 / 60 / 60)
     return horas
+}
+
+// ─── PARSER XLSX ─────────────────────────────────────────
+// Colunas esperadas, na ordem: PN | NOME DO NAVIO | ETA | ETB | ETC | ETS | CARGA | CLIENTE | VOLUME | Berço | Carga no Mês (MT)
+function parseLineUpXlsx(arrayBuffer) {
+    const workbook = XLSX.read(arrayBuffer, { type: 'array' })
+    const sheet = workbook.Sheets[workbook.SheetNames[0]]
+
+    // raw:false pede ao SheetJS o texto já formatado da célula (ex: "02/06/2026 05:30")
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' })
+    const dataRows = rows.slice(1).filter(r => r.some(c => String(c).trim() !== ''))
+
+    const shipsByKey = new Map()
+    const ships = []
+
+    dataRows.forEach(r => {
+        const pn = String(r[0] ?? '').trim()
+        const navio = String(r[1] ?? '').trim()
+        if (!navio) return
+
+        // Mesmo navio pode ocupar várias linhas (uma por carga/cliente)
+        const key = `${pn}|${navio}`
+        let ship = shipsByKey.get(key)
+
+        if (!ship) {
+            ship = {
+                pn,
+                nome: navio,
+                viagem: '',
+                esp: '',
+                origem: '',
+                eta: String(r[2] ?? '').trim(),
+                etb: String(r[3] ?? '').trim(),
+                etc: String(r[4] ?? '').trim(),
+                ets: String(r[5] ?? '').trim(),
+                agente: '',
+                berco: String(r[9] ?? '').trim(),
+                cargos: []
+            }
+            shipsByKey.set(key, ship)
+            ships.push(ship)
+        }
+
+        ship.cargos.push({
+            cliente: String(r[7] ?? '').trim(),
+            mercadoria: String(r[6] ?? '').trim(),
+            tonelagem: String(r[8] ?? '').trim(),
+            destino: ''
+        })
+    })
+
+    ships.forEach(ship => {
+        ship.status = detectStatusXlsx(ship.eta, ship.etb)
+        ship.intervalo = calcIntervalo(ship.eta, ship.etb)
+    })
+
+    return ships
+}
+
+// Sem texto "Atracado"/"Sem previsão" como no relatório HTML: deriva pelo ETB x agora
+function detectStatusXlsx(eta, etb) {
+    if (!eta && !etb) return 'sem-prev'
+    if (!etb) return 'previsto'
+
+    const [data, hora] = etb.split(' ')
+    if (!data) return 'sem-prev'
+    const [d, m, a] = data.split('/')
+    const etbDate = new Date(`${a}-${m}-${d}T${hora || '00:00'}:00`)
+    if (isNaN(etbDate.getTime())) return 'sem-prev'
+
+    return etbDate < new Date() ? 'atracado' : 'previsto'
 }
 
 function parseCargos(row) {
@@ -247,77 +352,64 @@ function renderSummary(ships) {
 }
 
 // ─── SHIPS ───────────────────────────────────────────────
+const STATUS_LABEL = {
+  'atracado': 'Atracado',
+  'previsto': 'Previsto',
+  'sem-prev': 'Sem previsão'
+}
+
 function renderShips(ships) {
   const list = document.getElementById('ships-list')
 
-  list.innerHTML = ships.map((ship, i) => {
-    const statusLabel = {
-      'atracado': 'Atracado',
-      'previsto':  'Previsto',
-      'sem-prev':  'Sem previsão'
-    }[ship.status]
+  const porEta = ships.filter(s => s._etaDate).sort((a, b) => a._etaDate - b._etaDate)
+  const porEtb = ships.filter(s => s._etbDate).sort((a, b) => a._etbDate - b._etbDate)
+  const semPrevisao = ships.filter(s => !s._etaDate && !s._etbDate)
 
-    const intervaloHtml = ship.intervalo !== null
-      ? `<span class="interval-badge ${ship.intervalo <= 24 ? 'ok' : 'warn'}">
-           ⏱ ${ship.intervalo}h ETA→ETB
-         </span>`
-      : `<span class="interval-badge unknown">Intervalo indisponível</span>`
+  list.innerHTML = `
+    <div class="lineup-columns">
+      <div class="lineup-col">
+        <h3>Ordem de chegada <span class="col-sub">ETA</span></h3>
+        ${renderColuna(porEta)}
+      </div>
+      <div class="lineup-col">
+        <h3>Ordem de atracação <span class="col-sub">ETB</span></h3>
+        ${renderColuna(porEtb)}
+      </div>
+    </div>
+    ${semPrevisao.length > 0 ? `
+      <div class="lineup-col sem-previsao">
+        <h3>Sem previsão</h3>
+        ${renderColuna(semPrevisao)}
+      </div>
+    ` : ''}
+  `
+}
 
-    const alertasHtml = ship.alertas.length > 0
-      ? `<div class="ship-alertas">
-          ${ship.alertas.map(a => `<div class="alerta">⚠ ${a}</div>`).join('')}
-        </div>`
-      : ''
+function renderColuna(ships) {
+  if (ships.length === 0) return '<p class="lineup-empty">Nenhum navio</p>'
 
-    const cargosHtml = ship.cargos.length > 0
-      ? `<div class="ship-cargos">
-          ${ship.cargos.map(c => `
-            <div class="cargo-tag">
-              <strong>${c.cliente}</strong>
-              ${c.mercadoria} · ${c.tonelagem} t · ${c.destino}
-            </div>
-          `).join('')}
-        </div>`
+  return ships.map((ship, i) => {
+    const temAlerta = ship.alertas.length > 0
+
+    const alertasHtml = temAlerta
+      ? `<div class="row-alertas">${ship.alertas.map(a => `⚠ ${a}`).join('<br>')}</div>`
       : ''
 
     return `
-      <div class="ship-card ${ship.alertas.length > 0 ? 'has-alerta' : ''}">
-
-        <div class="ship-order">${i + 1}</div>
-
-        <div class="ship-info">
-          <h2>
-            ${ship.nome}
-            <span class="status-badge ${ship.status}">${statusLabel}</span>
-          </h2>
-          <div class="ship-meta">
-            <span><strong>PN</strong> ${ship.pn}</span>
-            <span><strong>Viagem</strong> ${ship.viagem || '—'}</span>
-            <span><strong>Origem</strong> ${ship.origem || '—'}</span>
-            <span><strong>Berço</strong> ${ship.berco || '—'}</span>
-            <span><strong>Agente</strong> ${ship.agente || '—'}</span>
+      <div class="lineup-row ${temAlerta ? 'has-alerta' : ''}">
+        <span class="row-pos">${i + 1}</span>
+        <div class="row-main">
+          <div class="row-title">
+            <strong>${ship.nome}</strong>
+            <span class="status-badge ${ship.status}">${STATUS_LABEL[ship.status]}</span>
           </div>
+          <div class="row-meta">
+            <span>ETA ${ship.eta || '—'}</span>
+            <span>ETB ${ship.etb || '—'}</span>
+            <span>Berço ${ship.berco || '—'}</span>
+          </div>
+          ${alertasHtml}
         </div>
-
-        <div class="ship-dates">
-          <div class="date-row">
-            <span class="dt-label">ETA</span>
-            <span class="dt-value">${ship.eta || '—'}</span>
-          </div>
-          <div class="date-row">
-            <span class="dt-label">ETB</span>
-            <span class="dt-value">${ship.etb || '—'}</span>
-          </div>
-          <div class="date-row">
-            <span class="dt-label">ETS</span>
-            <span class="dt-value">${ship.ets || '—'}</span>
-          </div>
-          ${intervaloHtml}
-        </div>
-
-        ${alertasHtml}
-        ${cargosHtml}
-
       </div>
     `
   }).join('')

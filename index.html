@@ -15,10 +15,10 @@
 
     <main>
         <div id="drop-zone">
-            <p>Arraste o relatório HTML aqui</p>
+            <p>Arraste o relatório HTML ou a planilha XLSX aqui</p>
             <span>ou</span>
             <label for="file-input">selecione o arquivo</label>
-            <input type="file" name="file-input" id=".html">
+            <input type="file" name="file-input" id="file-input" accept=".html,.xlsx">
         </div>
 
         <section id="report" hidden>
@@ -26,6 +26,7 @@
             <div id="ships-list"></div>
         </section>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="app.js"></script>
 </body>
 
